@@ -1,0 +1,63 @@
+name: Frontend CI/CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: frontend-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 15
+    env:
+      DEPLOY_DIR: /var/www/healthcare-frontend
+      SITE_URL: http://127.0.0.1
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run linting
+        run: npm run lint
+
+      - name: Build React application
+        run: npm run build
+
+      - name: Validate build output
+        run: |
+          test -f dist/index.html || { echo "dist/index.html missing"; exit 1; }
+          ls dist/assets/*.js >/dev/null  || { echo "no JS bundle in dist/assets"; exit 1; }
+          ls dist/assets/*.css >/dev/null || { echo "no CSS bundle in dist/assets"; exit 1; }
+          grep -q '<div id="root">' dist/index.html || { echo "index.html has no root element"; exit 1; }
+          echo "Build output OK:"; du -sh dist
+
+      - name: Deploy frontend files
+        run: rsync -a --delete dist/ "$DEPLOY_DIR"/
+
+      - name: Validate Nginx configuration
+        run: sudo /usr/sbin/nginx -t
+
+      - name: Reload Nginx
+        run: sudo /usr/bin/systemctl reload nginx
+
+      - name: Verify website availability
+        run: |
+          for i in 1 2 3 4 5; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL/" || true)
+            if [ "$code" = "200" ]; then echo "Website is up (HTTP 200)"; exit 0; fi
+            echo "Attempt $i: got HTTP $code, retrying..."; sleep 2
+          done
+          echo "Website did not return HTTP 200"; exit 1
