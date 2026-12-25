@@ -13,7 +13,7 @@ Browser → Nginx :80 ─┬─ /      → /var/www/healthcare-frontend  (React 
                      └─ /api/  → http://127.0.0.1:3000         (backend)
 ```
 
-![Home Page](scrrenshots/pic1.png)
+![Home Page](screenshots/pic1.png)
 
 ---
 
@@ -33,7 +33,7 @@ systemctl status nginx --no-pager
 ```
 Nginx config (`deploy/healthcare.nginx.conf`) does three things: serves the build, falls back to `index.html` for React routes, and proxies `/api/` to the backend.
 
-![Home Page](scrrenshots/pic2.png)
+![Home Page](screenshots/pic2.png)
 
 ### A2. Runner for this repo
 GitHub → **healthcare-frontend → Settings → Actions → Runners → New self-hosted runner**. On the VM:
@@ -46,13 +46,12 @@ tar xzf runner.tar.gz
 sudo ./svc.sh install vagrant
 sudo ./svc.sh start
 ```
+![Home Page](screenshots/pic2.png)
 
-> 📷 Screenshot: runner **Idle** on GitHub.
 
 ### A3. Domain (optional)
 Cloudflare → DNS → `A` record `health` → VM LAN IP, **DNS only**.
 
-> 📷 Screenshot: the DNS record.
 
 ---
 
@@ -69,7 +68,6 @@ npm run lint
 npm run build      # output in dist/
 ```
 
-> 📷 Screenshot: Vite running, and the homepage at localhost:5173.
 
 ### B2. Push and deploy
 ```bash
@@ -77,26 +75,22 @@ git add . && git commit -m "Deploy" && git push
 ```
 Pipeline on push to `main`: `npm ci` → lint → build → check `dist/` → rsync to `/var/www/healthcare-frontend` → `nginx -t` → reload Nginx → check HTTP 200.
 
-> 📷 Screenshot: green Actions run.
 
 ### B3. Prove auto-deploy
 Change a heading in `src/pages/Home.jsx`, commit, push, and watch the site update.
 
-> 📷 Screenshot: homepage showing the changed text.
 
 ---
 
 ## Pages to demonstrate
 
-> 📷 Home — hero and departments  
-> 📷 Doctors — search "Cardiology"  
-> 📷 Doctor details — free and booked slots  
-> 📷 Book Appointment — form and confirmation  
-> 📷 Validation errors — empty form  
-> 📷 Duplicate slot — error message  
-> 📷 My Appointments — list with status  
-> 📷 Admin — stats and status dropdown  
-> 📷 Mobile view — width 390 px (Chrome DevTools device mode)
+![Home Page](screenshots/pic5.png)
+![Home Page](screenshots/pic6.png)
+![Home Page](screenshots/pic7.png)
+![Home Page](screenshots/pic8.png)
+![Home Page](screenshots/pic9.png)
+![Home Page](screenshots/pic11.png)
+![Home Page](screenshots/pic10.png)
 
 ---
 
