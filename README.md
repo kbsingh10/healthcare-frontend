@@ -13,7 +13,7 @@ Browser → Nginx :80 ─┬─ /      → /var/www/healthcare-frontend  (React 
                      └─ /api/  → http://127.0.0.1:3000         (backend)
 ```
 
-> 📷 Screenshot: architecture diagram.
+![Home Page](scrrenshots/pic1.png)
 
 ---
 
@@ -33,7 +33,7 @@ systemctl status nginx --no-pager
 ```
 Nginx config (`deploy/healthcare.nginx.conf`) does three things: serves the build, falls back to `index.html` for React routes, and proxies `/api/` to the backend.
 
-> 📷 Screenshot: `nginx -t` OK and Nginx active.
+![Home Page](scrrenshots/pic2.png)
 
 ### A2. Runner for this repo
 GitHub → **healthcare-frontend → Settings → Actions → Runners → New self-hosted runner**. On the VM:
